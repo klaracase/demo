@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/wasm/
+public/pdfjs/
+.env
+.env.*
+!.env.example
+models/
+*.gguf
+coverage/
+.DS_Store

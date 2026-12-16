@@ -1,0 +1,37 @@
+# Example container service definition for demo.klaracase.de (browser-local WASM PWA).
+# Zero server-side inference -> minimal RAM/CPU footprint (256m / 1 CPU).
+
+name = "klaracase-demo"
+fleet = "example"
+publish = true
+port = 3800
+expose = "public"
+health = "/healthcheck"
+memory = "256m"
+cpus = 1
+
+[build]
+repo = "https://github.com/klaracase/demo.git"
+dockerfile = "Dockerfile"
+context = "."
+strategy = "remote"
+
+[env]
+NODE_ENV = "production"
+HOST = "0.0.0.0"
+PORT = "3800"
+MODEL_DIR = "/models"
+# Serve from mounted /models volume by default, or point to HF/R2/S3 with CORS + Range enabled:
+MODEL_BASE_URL = "/models"
+# Optional first-party Matomo funnel relay (content-free allowlisted events only).
+# Leave empty to keep analytics dark/no-op.
+MATOMO_URL = "https://analytics.example.com/"
+MATOMO_SITE_ID = ""
+
+# Persist the 711 MiB GGUF weights + mmproj on a volume (when MODEL_BASE_URL = "/models").
+[[mounts]]
+path = "/models"
+volume = "models"
+
+[deploy.production]
+box = "eu"

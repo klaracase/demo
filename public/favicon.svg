@@ -1,0 +1,6 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="512" height="512" rx="256" fill="#D50303" />
+  <path d="M145.4 133.4 L111 133.4 L111 378.6 L145.4 378.6" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M366.6 133.4 L401 133.4 L401 378.6 L366.6 378.6" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="175" y="357" font-family="system-ui, sans-serif" font-size="286" font-weight="700" fill="#FFFFFF">k</text>
+</svg>

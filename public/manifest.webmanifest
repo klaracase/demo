@@ -1,0 +1,31 @@
+{
+  "name": "klaracase Beleg OCR 0.8B",
+  "short_name": "Beleg OCR",
+  "description": "100% local German accounting OCR in your browser powered by klaracase/beleg-ocr-0.8b (Apache-2.0).",
+  "start_url": "/ocr",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#111418",
+  "categories": ["business", "finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

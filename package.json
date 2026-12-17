@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Local-first PWA companion app and demo hub for klaracase Beleg OCR 0.8B",
+  "description": "Multi-demo browser-local WebAssembly hub (demo.klaracase.de) for klaracase E-Rechnung & ZUGFeRD Checker and Beleg OCR 0.8B",
   "license": "MIT",
   "scripts": {
     "prepare:wasm": "node scripts/copy-wasm.mjs",

@@ -12,7 +12,14 @@ export const NEUTRAL_MATOMO_UA =
 
 export const ANALYTICS_MAX_BODY_BYTES = 2048;
 
-const ALLOWED_PATHS = new Set(['/', '/en', '/ocr', '/en/ocr']);
+const ALLOWED_PATHS = new Set([
+  '/',
+  '/en',
+  '/ocr',
+  '/en/ocr',
+  '/erechnung',
+  '/en/erechnung',
+]);
 const ALLOWED_LOCALES = new Set(['de', 'en']);
 const ALLOWED_MODES = new Set(['json', 'markdown']);
 const ALLOWED_FILE_KINDS = new Set(['image', 'pdf']);
@@ -36,7 +43,23 @@ const ALLOWED_FAIL_REASONS = new Set([
   'unknown',
 ]);
 const ALLOWED_FORMATS = new Set(['summary', 'json', 'markdown']);
-const ALLOWED_TARGETS = new Set(['oem-sdk', 'huggingface', 'klaracase']);
+const ALLOWED_TARGETS = new Set([
+  'oem-sdk',
+  'huggingface',
+  'klaracase',
+  'github-erechnung',
+  'github-demo',
+  'support',
+]);
+const ALLOWED_ERECHNUNG_INPUT_KINDS = new Set(['pdf', 'xml']);
+const ALLOWED_ERECHNUNG_SOURCES = new Set(['sample', 'upload']);
+const ALLOWED_ERECHNUNG_AMPELS = new Set(['green', 'amber', 'red']);
+const ALLOWED_ERECHNUNG_TAMPERS = new Set(['none', 'detected']);
+const ALLOWED_SAMPLE_IDS = new Set([
+  'fake-iban',
+  'valid-zugferd',
+  'xrechnung-ubl',
+]);
 
 const SIMPLE_EVENTS = new Set([
   'demo_report_opened',
@@ -225,6 +248,62 @@ export function validateAnalyticsPayload(raw) {
     };
   }
 
+  if (event === 'erechnung_checked') {
+    if (
+      !checkAllowedKeys(
+        raw,
+        new Set([
+          'event',
+          'input_kind',
+          'source',
+          'ampel',
+          'tamper',
+          'path',
+          'locale',
+        ]),
+      )
+    ) {
+      return { ok: false, error: 'unexpected_fields' };
+    }
+    if (
+      !ALLOWED_ERECHNUNG_INPUT_KINDS.has(raw.input_kind) ||
+      !ALLOWED_ERECHNUNG_SOURCES.has(raw.source) ||
+      !ALLOWED_ERECHNUNG_AMPELS.has(raw.ampel) ||
+      !ALLOWED_ERECHNUNG_TAMPERS.has(raw.tamper)
+    ) {
+      return { ok: false, error: 'invalid_erechnung_checked' };
+    }
+    return {
+      ok: true,
+      value: {
+        event,
+        path,
+        locale,
+        detail: `kind=${raw.input_kind}|src=${raw.source}|ampel=${raw.ampel}|tamper=${raw.tamper}`,
+      },
+    };
+  }
+
+  if (event === 'sample_downloaded') {
+    if (
+      !checkAllowedKeys(raw, new Set(['event', 'sample_id', 'path', 'locale']))
+    ) {
+      return { ok: false, error: 'unexpected_fields' };
+    }
+    if (!ALLOWED_SAMPLE_IDS.has(raw.sample_id)) {
+      return { ok: false, error: 'invalid_sample_downloaded' };
+    }
+    return {
+      ok: true,
+      value: {
+        event,
+        path,
+        locale,
+        detail: `sample=${raw.sample_id}`,
+      },
+    };
+  }
+
   if (event === 'outbound_click') {
     if (
       !checkAllowedKeys(raw, new Set(['event', 'target', 'path', 'locale']))
@@ -253,13 +332,20 @@ export function validateAnalyticsPayload(raw) {
  * Never includes visitor IP (`cip`), visitor ID (`_id`/`cid`/`uid`), or brand UA.
  */
 export function buildMatomoParams(validated, siteId) {
+  const category =
+    validated.event === 'erechnung_checked' ||
+    validated.event === 'sample_downloaded' ||
+    validated.path === '/erechnung' ||
+    validated.path === '/en/erechnung'
+      ? 'demo_erechnung'
+      : 'demo_ocr';
   return new URLSearchParams({
     rec: '1',
     apiv: '1',
     idsite: String(siteId),
     send_image: '0',
     url: `https://demo.klaracase.de${validated.path}`,
-    e_c: 'demo_ocr',
+    e_c: category,
     e_a: validated.event,
     e_n: validated.detail,
     ua: NEUTRAL_MATOMO_UA,

@@ -15,13 +15,17 @@ export function HubPage({
   onNavigate,
 }: HubPageProps) {
   const ocrPath = copy.locale === 'en' ? '/en/ocr' : '/ocr';
+  const erechnungPath = copy.locale === 'en' ? '/en/erechnung' : '/erechnung';
 
-  const openOcr = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleNav = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetPath: string,
+  ) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
     }
     e.preventDefault();
-    onNavigate(ocrPath);
+    onNavigate(targetPath);
   };
 
   return (
@@ -36,7 +40,18 @@ export function HubPage({
           <p className="hub-lead">{copy.hubLead}</p>
 
           <div className="hub-cta-row">
-            <a className="btn btn-primary" href={ocrPath} onClick={openOcr}>
+            <a
+              className="btn btn-primary"
+              href={erechnungPath}
+              onClick={(e) => handleNav(e, erechnungPath)}
+            >
+              {copy.hubCtaErechnung} &rarr;
+            </a>
+            <a
+              className="btn"
+              href={ocrPath}
+              onClick={(e) => handleNav(e, ocrPath)}
+            >
               {copy.hubCtaOpen} &rarr;
             </a>
             <a
@@ -75,9 +90,37 @@ export function HubPage({
 
       <section className="hub-section hub-section-muted">
         <div className="wrap">
-          <article className="editorial-card editorial-card-accent">
-            <div className="hub-featured-head">
-              <div>
+          <div className="hub-featured-grid" data-testid="hub-featured-grid">
+            <article
+              className="editorial-card editorial-card-accent hub-featured-card"
+              data-testid="hub-card-erechnung"
+            >
+              <div className="hub-featured-body">
+                <span className="mono-chip">
+                  <span className="status-dot" aria-hidden="true" />
+                  <span>{copy.hubErechnungBadge}</span>
+                </span>
+                <h2 className="hub-featured-title">
+                  {copy.hubErechnungTitle}
+                </h2>
+                <p className="hub-featured-desc">{copy.hubErechnungDesc}</p>
+              </div>
+              <div className="hub-featured-actions">
+                <a
+                  className="btn btn-primary"
+                  href={erechnungPath}
+                  onClick={(e) => handleNav(e, erechnungPath)}
+                >
+                  {copy.hubCtaErechnung} &rarr;
+                </a>
+              </div>
+            </article>
+
+            <article
+              className="editorial-card editorial-card-accent hub-featured-card"
+              data-testid="hub-card-ocr"
+            >
+              <div className="hub-featured-body">
                 <span className="mono-chip">
                   <span className="status-dot" aria-hidden="true" />
                   <span>{copy.hubCardBadge}</span>
@@ -85,11 +128,17 @@ export function HubPage({
                 <h2 className="hub-featured-title">{copy.hubCardTitle}</h2>
                 <p className="hub-featured-desc">{copy.hubCardDesc}</p>
               </div>
-              <a className="btn btn-primary" href={ocrPath} onClick={openOcr}>
-                {copy.hubCtaOpen} &rarr;
-              </a>
-            </div>
-          </article>
+              <div className="hub-featured-actions">
+                <a
+                  className="btn btn-primary"
+                  href={ocrPath}
+                  onClick={(e) => handleNav(e, ocrPath)}
+                >
+                  {copy.hubCtaOpen} &rarr;
+                </a>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 

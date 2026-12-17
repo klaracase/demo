@@ -4,7 +4,13 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/wasm/**', 'public/pdfjs/**'],
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'public/wasm/**',
+      'public/erechnung-wasm/**',
+      'public/pdfjs/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

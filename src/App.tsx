@@ -1,43 +1,75 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ErechnungPage } from './components/ErechnungPage.tsx';
 import { HubPage } from './components/HubPage.tsx';
-import { Layout } from './components/Layout.tsx';
+import { Layout, type ActiveRoute } from './components/Layout.tsx';
 import { OcrPage } from './components/OcrPage.tsx';
 import {
   createDemoAnalytics,
   type AnalyticsPath,
   type DemoAnalytics,
 } from './lib/analytics.ts';
-import { getCopy } from './lib/i18n.ts';
 import {
   createDocumentLibrary,
   type DocumentLibrary,
 } from './lib/doc-library.ts';
+import type { PdfInspector } from './lib/erechnung-pdf.ts';
+import {
+  createWasmErechnungRuntime,
+  type ErechnungRuntime,
+} from './lib/erechnung-runtime.ts';
+import { getCopy } from './lib/i18n.ts';
 import { DEFAULT_MODEL_BASE_URL } from './lib/model-manifest.ts';
 import { createWllamaRuntime, type OcrRuntime } from './lib/ocr-runtime.ts';
 import { createBrowserModelStore, type ModelStore } from './lib/opfs-store.ts';
 import { usePwaInstall } from './lib/pwa-install.ts';
 import type { Locale } from './lib/verify.ts';
 
-function parseRoute(pathname: string): {
+export function parseRoute(pathname: string): {
   locale: Locale;
-  view: 'hub' | 'ocr';
+  view: ActiveRoute;
   canonicalPath: AnalyticsPath;
+  isAlias: boolean;
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/en') return { locale: 'en', view: 'hub', canonicalPath: '/en' };
+  if (clean === '/en') {
+    return { locale: 'en', view: 'hub', canonicalPath: '/en', isAlias: false };
+  }
   if (clean === '/en/ocr') {
-    return { locale: 'en', view: 'ocr', canonicalPath: '/en/ocr' };
+    return {
+      locale: 'en',
+      view: 'ocr',
+      canonicalPath: '/en/ocr',
+      isAlias: false,
+    };
   }
   if (clean === '/ocr') {
-    return { locale: 'de', view: 'ocr', canonicalPath: '/ocr' };
+    return { locale: 'de', view: 'ocr', canonicalPath: '/ocr', isAlias: false };
   }
-  return { locale: 'de', view: 'hub', canonicalPath: '/' };
+  if (clean === '/en/erechnung' || clean === '/en/zugferd') {
+    return {
+      locale: 'en',
+      view: 'erechnung',
+      canonicalPath: '/en/erechnung',
+      isAlias: clean === '/en/zugferd',
+    };
+  }
+  if (clean === '/erechnung' || clean === '/zugferd') {
+    return {
+      locale: 'de',
+      view: 'erechnung',
+      canonicalPath: '/erechnung',
+      isAlias: clean === '/zugferd',
+    };
+  }
+  return { locale: 'de', view: 'hub', canonicalPath: '/', isAlias: false };
 }
 
 export interface AppProps {
   initialPath?: string;
   injectedStore?: ModelStore;
   injectedRuntime?: OcrRuntime;
+  injectedErechnungRuntime?: ErechnungRuntime;
+  injectedPdfInspector?: PdfInspector;
   injectedLibrary?: DocumentLibrary;
   injectedAnalytics?: DemoAnalytics;
   injectedModelBaseUrl?: string;
@@ -47,12 +79,16 @@ export function App({
   initialPath,
   injectedStore,
   injectedRuntime,
+  injectedErechnungRuntime,
+  injectedPdfInspector,
   injectedLibrary,
   injectedAnalytics,
   injectedModelBaseUrl,
 }: AppProps) {
   const [pathname, setPathname] = useState<string>(
-    () => initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/'),
+    () =>
+      initialPath ??
+      (typeof window !== 'undefined' ? window.location.pathname : '/'),
   );
   const [store, setStore] = useState<ModelStore | null>(injectedStore ?? null);
   const [storageError, setStorageError] = useState<string | null>(null);
@@ -64,6 +100,10 @@ export function App({
     () => injectedRuntime ?? createWllamaRuntime(),
     [injectedRuntime],
   );
+  const erechnungRuntime = useMemo(
+    () => injectedErechnungRuntime ?? createWasmErechnungRuntime(),
+    [injectedErechnungRuntime],
+  );
   const library = useMemo(
     () => injectedLibrary ?? createDocumentLibrary(),
     [injectedLibrary],
@@ -73,8 +113,17 @@ export function App({
     [injectedAnalytics],
   );
 
-  const { locale, view, canonicalPath } = parseRoute(pathname);
+  const { locale, view, canonicalPath, isAlias } = parseRoute(pathname);
   const copy = getCopy(locale);
+
+  // Normalize /zugferd -> /erechnung and /en/zugferd -> /en/erechnung in the browser bar
+  useEffect(() => {
+    if (!isAlias || typeof window === 'undefined') return;
+    const browserClean = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (browserClean === '/zugferd' || browserClean === '/en/zugferd') {
+      window.history.replaceState({}, '', canonicalPath);
+    }
+  }, [isAlias, canonicalPath]);
 
   const handleInstallClicked = useCallback(() => {
     analytics.track({
@@ -156,11 +205,14 @@ export function App({
   }, [injectedModelBaseUrl]);
 
   useEffect(() => {
-    document.title =
-      view === 'ocr'
-        ? `${copy.ocrTitle} | demo.klaracase.de`
-        : 'demo.klaracase.de | klaracase';
-  }, [view, copy.ocrTitle]);
+    if (view === 'ocr') {
+      document.title = `${copy.ocrTitle} | demo.klaracase.de`;
+    } else if (view === 'erechnung') {
+      document.title = `${copy.erechnung.title} | demo.klaracase.de`;
+    } else {
+      document.title = 'demo.klaracase.de | klaracase';
+    }
+  }, [view, copy.ocrTitle, copy.erechnung.title]);
 
   const navigate = (nextPath: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
@@ -188,6 +240,15 @@ export function App({
           analytics={analytics}
           modelBaseUrl={modelBaseUrl}
           storageError={storageError}
+        />
+      ) : view === 'erechnung' ? (
+        <ErechnungPage
+          copy={copy}
+          canonicalPath={canonicalPath}
+          runtime={erechnungRuntime}
+          pdfInspector={injectedPdfInspector}
+          analytics={analytics}
+          onNavigate={navigate}
         />
       ) : (
         <HubPage

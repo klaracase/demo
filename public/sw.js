@@ -1,13 +1,23 @@
-const SHELL_CACHE = 'kc-beleg-ocr-shell-v7';
+const SHELL_CACHE = 'kc-beleg-ocr-shell-v9';
 const APP_SHELL_URLS = [
   '/',
   '/en',
   '/ocr',
   '/en/ocr',
+  '/erechnung',
+  '/en/erechnung',
+  '/zugferd',
+  '/en/zugferd',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/theme-init.js',
+  '/pdfjs/pdf.worker.min.mjs',
+  '/erechnung-wasm/klaracase_erechnung.js',
+  '/erechnung-wasm/klaracase_erechnung_bg.wasm',
   '/samples/eingangsrechnung.png',
+  '/samples/fake-iban-tampered-zugferd.pdf',
+  '/samples/valid-zugferd-invoice.pdf',
+  '/samples/xrechnung-ubl.xml',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
@@ -17,7 +27,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL_URLS).catch(() => undefined))
+      .then((cache) =>
+        Promise.all(
+          APP_SHELL_URLS.map((url) => cache.add(url).catch(() => undefined)),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -67,13 +81,20 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const cached = await caches.match(req);
           if (cached) return cached;
+          if (
+            url.pathname.includes('/erechnung') ||
+            url.pathname.includes('/zugferd')
+          ) {
+            const erechnungShell = await caches.match('/erechnung');
+            if (erechnungShell) return erechnungShell;
+          }
           return (await caches.match('/ocr')) || (await caches.match('/'));
         }),
     );
     return;
   }
 
-  // Static app shell assets (JS, CSS, fonts, WASM, icons, demo PNG): cache-first, populate on miss.
+  // Static app shell assets (JS, CSS, fonts, WASM, icons, samples): cache-first, populate on miss.
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

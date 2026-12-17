@@ -34,9 +34,20 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.wasm': 'application/wasm',
   '.gguf': 'application/octet-stream',
+  '.pdf': 'application/pdf',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
-const SPA_ROUTES = new Set(['/', '/en', '/ocr', '/en/ocr']);
+const SPA_ROUTES = new Set([
+  '/',
+  '/en',
+  '/ocr',
+  '/en/ocr',
+  '/erechnung',
+  '/en/erechnung',
+  '/zugferd',
+  '/en/zugferd',
+]);
 
 function resolveModelFile(explicitPath, modelDir, candidates) {
   if (explicitPath && existsSync(explicitPath)) {
@@ -375,11 +386,15 @@ export function createDemoServer(options = {}) {
       pathname.startsWith('/wasm/') ||
       pathname.startsWith('/pdfjs/');
 
+    const isErechnungWasm = pathname.startsWith('/erechnung-wasm/');
+
     serveFile(req, res, resolved, {
       supportRange: pathname.endsWith('.wasm'),
       cacheControl: immutable
         ? 'public, max-age=31536000, immutable'
-        : 'public, max-age=300',
+        : isErechnungWasm
+          ? 'public, max-age=86400'
+          : 'public, max-age=300',
     });
   });
 }

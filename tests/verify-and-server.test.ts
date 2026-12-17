@@ -94,11 +94,37 @@ describe('COOP/COEP Range server and PWA manifest/SW', () => {
     expect(body.status).toBe('ok');
     expect(body.local_models).toEqual({ weights: true, mmproj: true });
 
-    for (const route of ['/', '/en', '/ocr', '/en/ocr']) {
+    for (const route of [
+      '/',
+      '/en',
+      '/ocr',
+      '/en/ocr',
+      '/erechnung',
+      '/en/erechnung',
+      '/zugferd',
+      '/en/zugferd',
+    ]) {
       const r = await fetch(`${baseUrl}${route}`);
       expect(r.status).toBe(200);
       expect(r.headers.get('content-type')).toContain('text/html');
     }
+  });
+
+  it('serves PDF and XML sample assets with exact MIME types and strict headers', async () => {
+    const { mkdirSync } = await import('node:fs');
+    const samplesDir = join(tmpRoot, 'dist', 'samples');
+    mkdirSync(samplesDir, { recursive: true });
+    writeFileSync(join(samplesDir, 'test.pdf'), '%PDF-1.7\n');
+    writeFileSync(join(samplesDir, 'test.xml'), '<?xml version="1.0"?><Invoice/>');
+
+    const pdfRes = await fetch(`${baseUrl}/samples/test.pdf`);
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get('content-type')).toBe('application/pdf');
+    expect(pdfRes.headers.get('cross-origin-resource-policy')).toBe('same-origin');
+
+    const xmlRes = await fetch(`${baseUrl}/samples/test.xml`);
+    expect(xmlRes.status).toBe(200);
+    expect(xmlRes.headers.get('content-type')).toBe('application/xml; charset=utf-8');
   });
 
   it('serves valid PWA manifest.webmanifest and sw.js excluding /models/', async () => {
@@ -112,6 +138,9 @@ describe('COOP/COEP Range server and PWA manifest/SW', () => {
     const swResp = await fetch(`${baseUrl}/sw.js`);
     expect(swResp.status).toBe(200);
     const swText = await swResp.text();
+    expect(swText).toContain('kc-beleg-ocr-shell-v9');
+    expect(swText).toContain('/erechnung-wasm/klaracase_erechnung_bg.wasm');
+    expect(swText).toContain('/samples/fake-iban-tampered-zugferd.pdf');
     expect(swText).toContain('/models/');
   });
 

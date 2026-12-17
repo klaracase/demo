@@ -8,9 +8,11 @@ import type {
 import type { AppCopy } from '../lib/i18n.ts';
 import type { PwaInstallState } from '../lib/pwa-install.ts';
 
+export type ActiveRoute = 'hub' | 'ocr' | 'erechnung';
+
 interface LayoutProps {
   copy: AppCopy;
-  activeRoute: 'hub' | 'ocr';
+  activeRoute: ActiveRoute;
   canonicalPath: AnalyticsPath;
   onNavigate: (path: string) => void;
   pwa: PwaInstallState;
@@ -56,8 +58,19 @@ export function Layout({
 
   const homePath = copy.locale === 'en' ? '/en' : '/';
   const ocrPath = copy.locale === 'en' ? '/en/ocr' : '/ocr';
-  const dePath = activeRoute === 'ocr' ? '/ocr' : '/';
-  const enPath = activeRoute === 'ocr' ? '/en/ocr' : '/en';
+  const erechnungPath = copy.locale === 'en' ? '/en/erechnung' : '/erechnung';
+  const dePath =
+    activeRoute === 'ocr'
+      ? '/ocr'
+      : activeRoute === 'erechnung'
+        ? '/erechnung'
+        : '/';
+  const enPath =
+    activeRoute === 'ocr'
+      ? '/en/ocr'
+      : activeRoute === 'erechnung'
+        ? '/en/erechnung'
+        : '/en';
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -154,6 +167,14 @@ export function Layout({
               >
                 {copy.navOcr}
               </a>
+              <a
+                href={erechnungPath}
+                onClick={(e) => handleLink(e, erechnungPath)}
+                aria-current={activeRoute === 'erechnung' ? 'page' : undefined}
+                className={`nav-link${activeRoute === 'erechnung' ? ' active' : ''}`}
+              >
+                {copy.navErechnung}
+              </a>
             </nav>
           </div>
 
@@ -193,50 +214,56 @@ export function Layout({
       <main className="site-main">{children}</main>
 
       <footer className="site-footer">
-        <section
-          className="footer-explainer"
-          aria-labelledby="footer-good-to-know"
-          data-testid="footer-good-to-know"
-        >
-          <div className="wrap-wide">
-            <h2 id="footer-good-to-know" className="footer-explainer-heading">
-              <span className="kicker-sq" aria-hidden="true" />
-              <span>{copy.footerGoodToKnowTitle}</span>
-            </h2>
-            <div className="footer-explainer-grid">
-              {copy.footerGoodToKnowItems.map((item) => (
-                <div
-                  key={item.title}
-                  className={`footer-explainer-card tone-${item.tone}`}
-                  data-tone={item.tone}
-                >
-                  <div className="footer-explainer-head">
-                    <span
-                      className={`footer-tone-dot tone-${item.tone}`}
-                      aria-hidden="true"
-                    />
-                    <h3 className="footer-explainer-title">{item.title}</h3>
+        {activeRoute !== 'erechnung' && (
+          <section
+            className="footer-explainer"
+            aria-labelledby="footer-good-to-know"
+            data-testid="footer-good-to-know"
+          >
+            <div className="wrap-wide">
+              <h2 id="footer-good-to-know" className="footer-explainer-heading">
+                <span className="kicker-sq" aria-hidden="true" />
+                <span>{copy.footerGoodToKnowTitle}</span>
+              </h2>
+              <div className="footer-explainer-grid">
+                {copy.footerGoodToKnowItems.map((item) => (
+                  <div
+                    key={item.title}
+                    className={`footer-explainer-card tone-${item.tone}`}
+                    data-tone={item.tone}
+                  >
+                    <div className="footer-explainer-head">
+                      <span
+                        className={`footer-tone-dot tone-${item.tone}`}
+                        aria-hidden="true"
+                      />
+                      <h3 className="footer-explainer-title">{item.title}</h3>
+                    </div>
+                    <p className="footer-explainer-body">{item.body}</p>
+                    {item.linkLabel && item.linkHref && (
+                      <a
+                        className="footer-explainer-link"
+                        href={item.linkHref}
+                        rel="noopener noreferrer"
+                        onClick={() => trackOutbound('oem-sdk')}
+                      >
+                        {item.linkLabel} &rarr;
+                      </a>
+                    )}
                   </div>
-                  <p className="footer-explainer-body">{item.body}</p>
-                  {item.linkLabel && item.linkHref && (
-                    <a
-                      className="footer-explainer-link"
-                      href={item.linkHref}
-                      rel="noopener noreferrer"
-                      onClick={() => trackOutbound('oem-sdk')}
-                    >
-                      {item.linkLabel} &rarr;
-                    </a>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <div className="footer-utility-bar">
           <div className="wrap-wide footer-inner">
-            <span>{copy.footerPrivacyNote}</span>
+            <span>
+              {activeRoute === 'erechnung'
+                ? copy.footerPrivacyNoteErechnung
+                : copy.footerPrivacyNote}
+            </span>
 
             <nav className="footer-links" aria-label="Footer">
               <a

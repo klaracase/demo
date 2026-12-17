@@ -18,7 +18,13 @@ export const COUNTING_OFF_KEY = 'klaracase-demo.count-off';
 const OFF_VALUE = '1';
 const ANALYTICS_ENDPOINT = '/api/analytics/event';
 
-export type AnalyticsPath = '/' | '/en' | '/ocr' | '/en/ocr';
+export type AnalyticsPath =
+  | '/'
+  | '/en'
+  | '/ocr'
+  | '/en/ocr'
+  | '/erechnung'
+  | '/en/erechnung';
 export type AnalyticsDocType =
   | 'rechnung'
   | 'kassenbon'
@@ -36,7 +42,18 @@ export type OcrFailReason =
   | 'storage_error'
   | 'unknown';
 export type ResultFormat = 'summary' | 'json' | 'markdown';
-export type OutboundTarget = 'oem-sdk' | 'huggingface' | 'klaracase';
+export type OutboundTarget =
+  | 'oem-sdk'
+  | 'huggingface'
+  | 'klaracase'
+  | 'github-erechnung'
+  | 'github-demo'
+  | 'support';
+export type ErechnungInputKind = 'pdf' | 'xml';
+export type ErechnungSourceKind = 'sample' | 'upload';
+export type ErechnungAmpelKind = 'green' | 'amber' | 'red';
+export type ErechnungTamperKind = 'none' | 'detected';
+export type ErechnungSampleId = 'fake-iban' | 'valid-zugferd' | 'xrechnung-ubl';
 
 export type AnalyticsEventPayload =
   | { event: 'pageview'; path: AnalyticsPath; locale: Locale }
@@ -83,6 +100,21 @@ export type AnalyticsEventPayload =
     }
   | { event: 'pwa_install_clicked'; path?: AnalyticsPath; locale?: Locale }
   | { event: 'pwa_installed'; path?: AnalyticsPath; locale?: Locale }
+  | {
+      event: 'erechnung_checked';
+      input_kind: ErechnungInputKind;
+      source: ErechnungSourceKind;
+      ampel: ErechnungAmpelKind;
+      tamper: ErechnungTamperKind;
+      path?: AnalyticsPath;
+      locale?: Locale;
+    }
+  | {
+      event: 'sample_downloaded';
+      sample_id: ErechnungSampleId;
+      path?: AnalyticsPath;
+      locale?: Locale;
+    }
   | {
       event: 'outbound_click';
       target: OutboundTarget;

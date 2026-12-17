@@ -16,11 +16,15 @@ export interface AppCopy {
   altLabel: string;
   klaracaseUrl: string;
   oemUrl: string;
+  supportUrl: string;
   hfUrl: string;
+  githubDemoUrl: string;
+  githubErechnungUrl: string;
   imprintUrl: string;
   privacyUrl: string;
   navDemos: string;
   navOcr: string;
+  navErechnung: string;
   navOem: string;
   navHf: string;
   themeLight: string;
@@ -30,13 +34,127 @@ export interface AppCopy {
   hubH1: string;
   hubLead: string;
   hubCtaOpen: string;
+  hubCtaErechnung: string;
   hubCtaOem: string;
   hubCtaHf: string;
   hubCardBadge: string;
   hubCardTitle: string;
   hubCardDesc: string;
+  hubErechnungBadge: string;
+  hubErechnungTitle: string;
+  hubErechnungDesc: string;
   hubUpcomingKicker: string;
   hubUpcomingItems: readonly { tag: string; title: string; body: string }[];
+  // E-Rechnung & Fake-IBAN Checker
+  erechnung: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    bmfCitation: string;
+    privacyBadge: string;
+    wasmReady: string;
+    wasmLoading: string;
+    wasmError: string;
+    samplesLabel: string;
+    sampleFakeIban: string;
+    sampleValidZugferd: string;
+    sampleXrechnung: string;
+    downloadSampleBtn: string;
+    downloadSampleHint: string;
+    dropTitle: string;
+    dropSub: string;
+    chooseFileBtn: string;
+    anotherFileBtn: string;
+    checkingStatus: string;
+    unsupportedFile: string;
+    // Verdict banners
+    verdictFraudTitle: string;
+    verdictFraudIbanLead: string;
+    verdictFraudGenericLead: string;
+    verdictGreenTitle: string;
+    verdictGreenHybridLead: string;
+    verdictGreenXmlLead: string;
+    verdictAmberTitle: string;
+    verdictAmberLead: string;
+    verdictRedTitle: string;
+    verdictRedLead: string;
+    timingBadge: (ms: string) => string;
+    // No embedded XML -> OCR handoff
+    noXmlTitle: string;
+    noXmlBody: string;
+    noXmlCta: string;
+    // Error code translations
+    errorMessages: Record<string, string>;
+    // Side-by-side PDF vs XML diff
+    diffTitle: string;
+    diffSubtitle: string;
+    diffPdfHeading: string;
+    diffPdfSub: string;
+    diffXmlHeading: string;
+    diffXmlSub: string;
+    diffVisibleIban: string;
+    diffVisibleGross: string;
+    diffVisibleNet: string;
+    diffVisibleVat: string;
+    diffVisibleCurrency: string;
+    diffVisibleInvoiceNumber: string;
+    diffVisibleDate: string;
+    diffVisibleUstId: string;
+    diffXmlIban: string;
+    diffXmlGross: string;
+    diffXmlNet: string;
+    diffXmlVat: string;
+    diffXmlCurrency: string;
+    diffXmlInvoiceNumber: string;
+    diffXmlDate: string;
+    diffXmlUstId: string;
+    diffXmlAttachment: string;
+    diffEn16931Status: string;
+    diffEn16931Valid: string;
+    diffEn16931Invalid: string;
+    diffMatchBadge: string;
+    diffMismatchBadge: string;
+    diffNotDetected: string;
+    diffPageCount: (n: number) => string;
+    diffCanvasUnavailable: string;
+    // Scope & BMF precision note
+    scopeTitle: string;
+    scopeRulesNote: string;
+    scopeLimitsNote: string;
+    scopeConstructionNote: string;
+    // Accounting breakdown
+    breakdownTitle: string;
+    metaFormat: string;
+    metaDueDate: string;
+    metaBuyerRef: string;
+    metaTypeCode: string;
+    creditNoteBadge: string;
+    tamperIbanBadge: string;
+    findingsHeading: string;
+    errorsHeading: string;
+    warningsHeading: string;
+    infoHeading: string;
+    visualWarningsHeading: string;
+    // Raw JSON viewer
+    rawJsonToggleShow: string;
+    rawJsonToggleHide: string;
+    copyJsonBtn: string;
+    copiedJsonBtn: string;
+    downloadJsonBtn: string;
+    // Dual license & ecosystem footer card
+    licenseKicker: string;
+    licenseTitle: string;
+    licenseUiLabel: string;
+    licenseUiBody: string;
+    licenseEngineLabel: string;
+    licenseEngineBody: string;
+    licenseOemLabel: string;
+    licenseOemBody: string;
+    licenseGithubDemoCta: string;
+    licenseGithubEngineCta: string;
+    licenseOemCta: string;
+    licenseSupportCta: string;
+  };
   // OCR First-load landing (model NOT downloaded)
   ocrKicker: string;
   ocrTitle: string;
@@ -211,6 +329,7 @@ export interface AppCopy {
     linkHref?: string;
   }[];
   footerPrivacyNote: string;
+  footerPrivacyNoteErechnung: string;
   optOutCountingLabel: string;
   optOutByBrowserSignalHint: string;
   installAppBtn: string;
@@ -229,26 +348,35 @@ export function getCopy(locale: Locale): AppCopy {
       altLabel: 'DE',
       klaracaseUrl: 'https://klaracase.de/en',
       oemUrl: 'https://klaracase.de/en/modelle/beleg-ocr',
+      supportUrl: 'https://klaracase.de/en/support',
       hfUrl: 'https://huggingface.co/klaracase/beleg-ocr-0.8b',
+      githubDemoUrl: 'https://github.com/klaracase/demo',
+      githubErechnungUrl: 'https://github.com/klaracase/klaracase-erechnung',
       imprintUrl: 'https://klaracase.de/en/imprint',
       privacyUrl: 'https://klaracase.de/en/privacy',
       navDemos: 'Demos',
-      navOcr: 'Beleg OCR 0.8B',
+      navOcr: 'Beleg OCR',
+      navErechnung: 'E-Rechnung',
       navOem: 'OEM SDK',
       navHf: 'Hugging Face',
       themeLight: 'Light',
       themeDark: 'Dark',
-      hubKicker: 'klaracase open models',
-      hubH1: 'Offline German document AI, running in your browser.',
+      hubKicker: 'klaracase browser demos',
+      hubH1: 'Offline German document AI & E-Rechnung, running in your browser.',
       hubLead:
-        'Open-source companion apps for Apache-2.0 models by klaracase. Models stay on your device and documents never leave your browser.',
+        'Open-source WebAssembly demos by klaracase. Everything executes locally on your device, and your invoices or receipts never leave your browser.',
       hubCtaOpen: 'Open Beleg OCR 0.8B',
+      hubCtaErechnung: 'Check E-Rechnung now',
       hubCtaOem: 'Commercial OEM SDK',
       hubCtaHf: 'Weights on Hugging Face',
-      hubCardBadge: 'PWA · 711 MiB · 100% local in browser',
+      hubCardBadge: 'PWA · 711 MiB · Apache-2.0 · 100% local',
       hubCardTitle: 'klaracase Beleg OCR 0.8B',
       hubCardDesc:
         'Extracts structured German accounting JSON or clean Markdown from invoices, Sparkasse S/H bank statements, hospitality receipts, and payroll slips directly on your device.',
+      hubErechnungBadge: '~900 KB WASM · <2 ms · 8 EN 16931 rules + XML-vs-PDF check · AGPLv3',
+      hubErechnungTitle: 'E-Rechnung & ZUGFeRD Checker',
+      hubErechnungDesc:
+        'Instant pure-Rust WebAssembly screener for ZUGFeRD, Factur-X, and XRechnung (CII & UBL 2.1). Runs 8 core EN 16931 rules plus an XML-vs-PDF consistency check on IBAN, amounts, invoice number, date, and VAT ID.',
       hubUpcomingKicker: 'UPCOMING DEMOS',
       hubUpcomingItems: [
         {
@@ -256,12 +384,138 @@ export function getCopy(locale: Locale): AppCopy {
           title: 'German Legal Retrieval & Reranker',
           body: 'Interactive citation search across German case law and statutes.',
         },
-        {
-          tag: 'Upcoming',
-          title: 'E-Rechnung (ZUGFeRD / XRechnung) Inspector',
-          body: 'Local EN 16931 XML extraction and VAT/IBAN cross-verification.',
-        },
       ],
+      erechnung: {
+        kicker: 'klaracase-erechnung · EN 16931 & XML-vs-PDF consistency check',
+        title: 'E-Rechnung & XML-vs-PDF Checker',
+        subtitle:
+          'Verify ZUGFeRD, Factur-X, and XRechnung XML or hybrid PDFs deterministically in your browser with 8 core EN 16931 rules and an XML-vs-PDF consistency check.',
+        bmfCitation:
+          'Under German VAT guidance (BMF 15.10.2024, Rn. 31–32), input VAT follows only the embedded XML when XML and PDF differ, while staff review the PDF.',
+        privacyBadge: '~900 KB WASM · <2 ms · 0 bytes uploaded · Works offline',
+        wasmReady: 'Rust/WASM ready',
+        wasmLoading: 'Loading WASM...',
+        wasmError: 'WASM engine failed to initialize',
+        samplesLabel: '1-click synthetic samples:',
+        sampleFakeIban: 'Test Fake-IBAN sample',
+        sampleValidZugferd: 'Valid ZUGFeRD invoice',
+        sampleXrechnung: 'XRechnung XML',
+        downloadSampleBtn: 'Download test file (test in your own ERP)',
+        downloadSampleHint:
+          'Drop this synthetic Fake-IBAN PDF into your own ERP or accounting software to check whether your importer catches XML-vs-PDF IBAN mismatches.',
+        dropTitle: 'Drop ZUGFeRD PDF or XRechnung XML here',
+        dropSub: 'PDF (ZUGFeRD / Factur-X) or XML (CII / UBL 2.1) · stays 100% in browser RAM',
+        chooseFileBtn: 'Choose PDF or XML',
+        anotherFileBtn: 'Check another file',
+        checkingStatus: 'Validating locally in Rust/WASM...',
+        unsupportedFile: 'Unsupported file format. Please choose a ZUGFeRD PDF or XRechnung XML file.',
+        verdictFraudTitle: 'ALERT: XML-vs-PDF mismatch detected',
+        verdictFraudIbanLead:
+          'EN 16931 XML is formally valid: standard validators show GREEN. However, the ERP pays the different XML IBAN!',
+        verdictFraudGenericLead:
+          'The embedded XML differs from the visible PDF page. Under German VAT guidance (BMF 15.10.2024, Rn. 31–32), input VAT follows only the embedded XML when XML and PDF differ. Verify the invoice before paying.',
+        verdictGreenTitle: 'VERIFIED (GREEN)',
+        verdictGreenHybridLead:
+          '8 core EN 16931 checks passed · XML & PDF visual page match · IBAN Mod-97 OK',
+        verdictGreenXmlLead:
+          '8 core EN 16931 checks passed · Standalone E-Rechnung XML verified · IBAN Mod-97 OK',
+        verdictAmberTitle: 'WARNING (AMBER)',
+        verdictAmberLead:
+          'XML parsed successfully, but EN 16931 advisory checks raised warnings.',
+        verdictRedTitle: 'VALIDATION FAILED (RED)',
+        verdictRedLead:
+          'EN 16931 validation or XML/PDF security checks rejected this file.',
+        timingBadge: (ms) => `${ms} ms · 0 bytes uploaded`,
+        noXmlTitle: 'No embedded ZUGFeRD / Factur-X XML found',
+        noXmlBody:
+          'This PDF contains no embedded E-Rechnung XML attachment (it looks like a regular PDF or scan). Extract its fields 100% locally with our browser vision model instead.',
+        noXmlCta: 'No ZUGFeRD XML embedded: extract locally with klaracase/beleg-ocr-0.8b',
+        errorMessages: {
+          EmptyInput: 'The file is empty (0 bytes).',
+          PayloadTooLarge: 'XML payload exceeds the 10 MB security limit.',
+          UnsafeXmlDeclaration:
+            'Unsafe XML rejected: DOCTYPE or ENTITY declaration detected (XXE protection).',
+          InvalidUtf8: 'XML payload is not valid UTF-8.',
+          XmlParseError: 'XML syntax error while parsing the invoice.',
+          UnsupportedFormat:
+            'Unsupported XML root element: expected CrossIndustryInvoice (CII) or UBL Invoice/CreditNote.',
+          MissingRequiredElement: 'Required EN 16931 structural element is missing in XML.',
+          InvalidPdf: 'Invalid or corrupted PDF structure.',
+          NoEmbeddedXmlFound: 'No valid E-Rechnung XML attachment found in this PDF.',
+          SerializationError: 'Internal WASM response error.',
+        },
+        diffTitle: 'XML-vs-PDF Consistency Check',
+        diffSubtitle:
+          'Under German VAT guidance (BMF 15.10.2024, Rn. 31–32), input VAT follows only the embedded XML when XML and PDF differ, while staff review the PDF.',
+        diffPdfHeading: 'Visible PDF Layer',
+        diffPdfSub: 'What humans see on screen or paper',
+        diffXmlHeading: 'Embedded XML (BMF 15.10.2024, Rn. 31–32)',
+        diffXmlSub: 'Legally authoritative payload processed by ERPs',
+        diffVisibleIban: 'Visible PDF IBAN',
+        diffVisibleGross: 'Visible PDF Gross',
+        diffVisibleNet: 'Visible PDF Net',
+        diffVisibleVat: 'Visible PDF VAT',
+        diffVisibleCurrency: 'Visible Currency',
+        diffVisibleInvoiceNumber: 'Visible Invoice No.',
+        diffVisibleDate: 'Visible Issue Date',
+        diffVisibleUstId: 'Visible VAT ID',
+        diffXmlIban: 'XML IBAN (<ram:IBANID>)',
+        diffXmlGross: 'XML Gross (<ram:GrandTotalAmount>)',
+        diffXmlNet: 'XML Net (<ram:TaxBasisTotalAmount>)',
+        diffXmlVat: 'XML VAT (<ram:TaxTotalAmount>)',
+        diffXmlCurrency: 'XML Currency',
+        diffXmlInvoiceNumber: 'XML Invoice No. (BT-1)',
+        diffXmlDate: 'XML Issue Date (BT-2)',
+        diffXmlUstId: 'XML VAT ID (BT-31)',
+        diffXmlAttachment: 'Embedded Attachment',
+        diffEn16931Status: '8 Core EN 16931 Checks',
+        diffEn16931Valid: 'Formally valid',
+        diffEn16931Invalid: 'Formal errors',
+        diffMatchBadge: 'MATCH',
+        diffMismatchBadge: 'MISMATCH',
+        diffNotDetected: 'Not found in PDF text',
+        diffPageCount: (n) => (n === 1 ? '1 page' : `${n} pages`),
+        diffCanvasUnavailable: 'PDF preview rendered in browser only.',
+        scopeTitle: 'Validation Scope & Legal Context',
+        scopeRulesNote:
+          'Runs 8 core EN 16931 rules (BT-1, BT-2, BT-27, BR-CO-15, BR-CO-13, BR-CO-10, BT-84, BR-DE-15) plus XML-vs-PDF consistency checks in under 2 ms. This is fast local screening and does not replace the full 200+ rule KoSIT Schematron validator.',
+        scopeLimitsNote:
+          'Consistency check scope: detects mismatches between the embedded XML and the visible PDF layer. It cannot detect a forged document where both layers were altered identically.',
+        scopeConstructionNote:
+          'Note on attachments: legitimate differences between PDF attachments and structured invoice data can occur on construction or final invoices (BMF 15.10.2026, Rn. 4 & 14).',
+        breakdownTitle: 'Structured Invoice Data (XML)',
+        metaFormat: 'Format & Profile',
+        metaDueDate: 'Due Date',
+        metaBuyerRef: 'Buyer Ref / Leitweg-ID',
+        metaTypeCode: 'Type Code',
+        creditNoteBadge: 'Credit Note',
+        tamperIbanBadge: 'Differs from PDF',
+        findingsHeading: 'Validation Findings',
+        errorsHeading: 'EN 16931 Errors',
+        warningsHeading: 'EN 16931 Warnings',
+        infoHeading: 'Informational Notes (BMF / EN 16931)',
+        visualWarningsHeading: 'XML-vs-PDF Consistency Alerts',
+        rawJsonToggleShow: 'Show raw report JSON',
+        rawJsonToggleHide: 'Hide raw report JSON',
+        copyJsonBtn: 'Copy JSON',
+        copiedJsonBtn: 'Copied',
+        downloadJsonBtn: 'Download JSON',
+        licenseKicker: 'OPEN SOURCE & COMMERCIAL OEM',
+        licenseTitle: 'Dual-licensed Rust/WASM engine, MIT browser UI',
+        licenseUiLabel: 'Browser UI (MIT)',
+        licenseUiBody:
+          'This offline demo app is MIT-licensed and open source on GitHub.',
+        licenseEngineLabel: 'klaracase-erechnung (AGPLv3)',
+        licenseEngineBody:
+          'Pure-Rust 8-rule EN 16931 screener & XML-vs-PDF consistency engine compiled to ~900 KB WebAssembly.',
+        licenseOemLabel: 'Commercial OEM License',
+        licenseOemBody:
+          'Embed zero-copyleft native C-ABI, Rust, or WASM binaries in proprietary ERP, DMS, or banking software.',
+        licenseGithubDemoCta: 'github.com/klaracase/demo',
+        licenseGithubEngineCta: 'github.com/klaracase/klaracase-erechnung',
+        licenseOemCta: 'OEM SDK & Licensing',
+        licenseSupportCta: 'Contact klaracase support',
+      },
       ocrKicker: 'klaracase beleg-ocr-0.8b · local browser app',
       ocrTitle: 'Beleg OCR 0.8B',
       ocrPromise:
@@ -476,6 +730,7 @@ export function getCopy(locale: Locale): AppCopy {
         },
       ],
       footerPrivacyNote: '100% local in browser · Zero uploads · Apache-2.0',
+      footerPrivacyNoteErechnung: '100% local in browser · Zero uploads · MIT / AGPLv3',
       optOutCountingLabel: 'Do not count usage',
       optOutByBrowserSignalHint: 'Active via browser privacy signal (GPC / DNT)',
       installAppBtn: 'Install app',
@@ -494,26 +749,35 @@ export function getCopy(locale: Locale): AppCopy {
     altLabel: 'EN',
     klaracaseUrl: 'https://klaracase.de',
     oemUrl: 'https://klaracase.de/modelle/beleg-ocr',
+    supportUrl: 'https://klaracase.de/support',
     hfUrl: 'https://huggingface.co/klaracase/beleg-ocr-0.8b',
+    githubDemoUrl: 'https://github.com/klaracase/demo',
+    githubErechnungUrl: 'https://github.com/klaracase/klaracase-erechnung',
     imprintUrl: 'https://klaracase.de/impressum',
     privacyUrl: 'https://klaracase.de/datenschutz',
     navDemos: 'Demos',
-    navOcr: 'Beleg OCR 0.8B',
+    navOcr: 'Beleg OCR',
+    navErechnung: 'E-Rechnung',
     navOem: 'OEM-SDK',
     navHf: 'Hugging Face',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
-    hubKicker: 'klaracase open models',
-    hubH1: 'Lokale deutsche Dokumenten-KI direkt im Browser.',
+    hubKicker: 'klaracase browser-demos',
+    hubH1: 'Lokale deutsche Dokumenten-KI & E-Rechnung direkt im Browser.',
     hubLead:
-      'Offene Companion-Apps für Apache-2.0-Modelle von klaracase. Gewichte bleiben lokal auf Ihrem Gerät und Belege verlassen niemals den Browser.',
+      'Offene WebAssembly-Demos von klaracase. Alles läuft vollständig lokal auf Ihrem Gerät, und Rechnungen oder Belege verlassen niemals den Browser.',
     hubCtaOpen: 'Beleg OCR 0.8B öffnen',
+    hubCtaErechnung: 'E-Rechnung prüfen',
     hubCtaOem: 'Kommerzielles OEM-SDK',
     hubCtaHf: 'Gewichte auf Hugging Face',
-    hubCardBadge: 'PWA · 711 MiB · 100 % lokal im Browser',
+    hubCardBadge: 'PWA · 711 MiB · Apache-2.0 · 100 % lokal',
     hubCardTitle: 'klaracase Beleg OCR 0.8B',
     hubCardDesc:
       'Extrahiert geprüftes Buchungs-JSON oder sauberes Markdown aus Eingangsrechnungen, Sparkasse-Kontoauszügen (S/H), Bewirtungsbelegen und Lohnabrechnungen direkt auf Ihrem Gerät.',
+    hubErechnungBadge: '~900 KB WASM · <2 ms · 8 EN-16931-Regeln + XML-vs-PDF-Prüfung · AGPLv3',
+    hubErechnungTitle: 'E-Rechnung & ZUGFeRD-Prüfer',
+    hubErechnungDesc:
+      'Deterministische Rust/WASM-Vorprüfung für ZUGFeRD, Factur-X und XRechnung (CII & UBL 2.1). Prüft 8 zentrale EN-16931-Regeln plus XML-vs-PDF Konsistenzprüfung für IBAN, Beträge, Rechnungsnr., Datum und USt-IdNr.',
     hubUpcomingKicker: 'WEITERE DEMOS',
     hubUpcomingItems: [
       {
@@ -521,12 +785,138 @@ export function getCopy(locale: Locale): AppCopy {
         title: 'Deutsches Legal Retrieval & Reranker',
         body: 'Interaktive Fundstellensuche in Rechtsprechung und Gesetzen.',
       },
-      {
-        tag: 'Demnächst',
-        title: 'E-Rechnung (ZUGFeRD / XRechnung) Prüfer',
-        body: 'Lokale EN-16931-XML-Prüfung mit MwSt- und IBAN-Abgleich.',
-      },
     ],
+    erechnung: {
+      kicker: 'klaracase-erechnung · EN 16931 & XML-vs-PDF Konsistenzprüfung',
+      title: 'E-Rechnung & XML-vs-PDF Prüfer',
+      subtitle:
+        'Prüft ZUGFeRD-, Factur-X- und XRechnung-Dateien (PDF & XML) deterministisch im Browser mit 8 zentralen EN-16931-Regeln und XML-vs-PDF Konsistenzprüfung.',
+      bmfCitation:
+        'Seit 2025 ist für den Vorsteuerabzug ausschließlich der XML-Teil maßgeblich, während Menschen meist das PDF prüfen (BMF 15.10.2024, Rn. 31–32).',
+      privacyBadge: '~900 KB WASM · <2 ms · 0 Bytes Upload · Flugmodus-fähig',
+      wasmReady: 'Rust/WASM bereit',
+      wasmLoading: 'Lade WASM...',
+      wasmError: 'WASM-Engine konnte nicht geladen werden',
+      samplesLabel: '1-Klick-Testbeispiele:',
+      sampleFakeIban: 'Fake-IBAN Beispiel testen',
+      sampleValidZugferd: 'Saubere ZUGFeRD-Rechnung',
+      sampleXrechnung: 'XRechnung XML',
+      downloadSampleBtn: 'Testdatei herunterladen (im eigenen ERP testen)',
+      downloadSampleHint:
+        'Laden Sie die synthetische Fake-IBAN-PDF herunter und prüfen Sie im eigenen ERP oder Buchhaltungsprogramm, ob XML-vs-PDF IBAN-Abweichungen erkannt werden.',
+      dropTitle: 'ZUGFeRD-PDF oder XRechnung-XML hier ablegen',
+      dropSub: 'PDF (ZUGFeRD / Factur-X) oder XML (CII / UBL 2.1) · bleibt zu 100 % im Browser-RAM',
+      chooseFileBtn: 'PDF oder XML wählen',
+      anotherFileBtn: 'Andere Datei prüfen',
+      checkingStatus: 'Prüfe lokal in Rust/WASM...',
+      unsupportedFile: 'Nicht unterstütztes Format. Bitte eine ZUGFeRD-PDF- oder XRechnung-XML-Datei wählen.',
+      verdictFraudTitle: 'ALARM: XML-vs-PDF Abweichung erkannt',
+      verdictFraudIbanLead:
+        'EN 16931 XML ist formal gültig: Standard-Validatoren zeigen GRÜN. Das ERP überweist jedoch an die abweichende XML-IBAN!',
+      verdictFraudGenericLead:
+        'Das eingebettete XML weicht vom sichtbaren PDF-Text ab. Seit 2025 ist für den Vorsteuerabzug ausschließlich der XML-Teil maßgeblich (BMF 15.10.2024, Rn. 31–32). Bitte Rechnung vor der Zahlung prüfen.',
+      verdictGreenTitle: 'VERIFIZIERT (GRÜN)',
+      verdictGreenHybridLead:
+        '8 EN-16931-Kernregeln bestanden · XML & PDF-Sichtbild stimmen überein · IBAN Mod-97 OK',
+      verdictGreenXmlLead:
+        '8 EN-16931-Kernregeln bestanden · Eigenständige E-Rechnung XML geprüft · IBAN Mod-97 OK',
+      verdictAmberTitle: 'HINWEIS (GELB)',
+      verdictAmberLead:
+        'XML erfolgreich geparst, jedoch wurden EN-16931-Warnungen gefunden.',
+      verdictRedTitle: 'PRÜFUNG FEHLGESCHLAGEN (ROT)',
+      verdictRedLead:
+        'Die EN-16931- oder Sicherheitsprüfung hat diese Datei abgelehnt.',
+      timingBadge: (ms) => `${ms} ms · 0 Bytes Upload`,
+      noXmlTitle: 'Keine ZUGFeRD- / Factur-X-XML eingebettet',
+      noXmlBody:
+        'Diese PDF-Datei enthält keinen eingebetteten E-Rechnung-XML-Anhang (vermutlich ein reguläres PDF oder ein Scan). Sie können den Beleg stattdessen zu 100 % lokal mit unserem Vision-Modell auslesen.',
+      noXmlCta: 'Keine ZUGFeRD-XML eingebettet: lokal mit klaracase/beleg-ocr-0.8b auslesen',
+      errorMessages: {
+        EmptyInput: 'Die Datei ist leer (0 Bytes).',
+        PayloadTooLarge: 'Die XML-Datei überschreitet das Sicherheitslimit von 10 MB.',
+        UnsafeXmlDeclaration:
+          'Unsicheres XML abgelehnt: DOCTYPE- oder ENTITY-Deklaration erkannt (XXE-Schutz).',
+        InvalidUtf8: 'Die XML-Datei ist kein gültiges UTF-8.',
+        XmlParseError: 'XML-Syntaxfehler beim Einlesen der Rechnung.',
+        UnsupportedFormat:
+          'Nicht unterstütztes XML-Wurzelelement: erwartet wird CrossIndustryInvoice (CII) oder UBL Invoice/CreditNote.',
+        MissingRequiredElement: 'Pflichtelement nach EN 16931 fehlt im XML.',
+        InvalidPdf: 'Ungültige oder beschädigte PDF-Struktur.',
+        NoEmbeddedXmlFound: 'Kein gültiger E-Rechnung-XML-Anhang in diesem PDF gefunden.',
+        SerializationError: 'Interner WASM-Antwortfehler.',
+      },
+      diffTitle: 'XML-vs-PDF Konsistenzprüfung',
+      diffSubtitle:
+        'Seit 2025 ist für den Vorsteuerabzug ausschließlich der XML-Teil maßgeblich, während Menschen meist das PDF prüfen (BMF 15.10.2024, Rn. 31–32).',
+      diffPdfHeading: 'PDF-Sichtbild',
+      diffPdfSub: 'Was Menschen auf dem Bildschirm oder Ausdruck sehen',
+      diffXmlHeading: 'Eingebettetes XML (BMF 15.10.2024, Rn. 31–32)',
+      diffXmlSub: 'Steuerlich und für ERP-Überweisungen maßgebliche Daten',
+      diffVisibleIban: 'Sichtbare PDF-IBAN',
+      diffVisibleGross: 'Sichtbares PDF-Brutto',
+      diffVisibleNet: 'Sichtbares PDF-Netto',
+      diffVisibleVat: 'Sichtbare PDF-MwSt.',
+      diffVisibleCurrency: 'Sichtbare Währung',
+      diffVisibleInvoiceNumber: 'Sichtbare Rechnungsnr.',
+      diffVisibleDate: 'Sichtbares Datum',
+      diffVisibleUstId: 'Sichtbare USt-IdNr.',
+      diffXmlIban: 'XML-IBAN (<ram:IBANID>)',
+      diffXmlGross: 'XML-Brutto (<ram:GrandTotalAmount>)',
+      diffXmlNet: 'XML-Netto (<ram:TaxBasisTotalAmount>)',
+      diffXmlVat: 'XML-MwSt. (<ram:TaxTotalAmount>)',
+      diffXmlCurrency: 'XML-Währung',
+      diffXmlInvoiceNumber: 'XML-Rechnungsnr. (BT-1)',
+      diffXmlDate: 'XML-Rechnungsdatum (BT-2)',
+      diffXmlUstId: 'XML-USt-IdNr. (BT-31)',
+      diffXmlAttachment: 'XML-Anhang',
+      diffEn16931Status: '8 EN-16931-Kernregeln',
+      diffEn16931Valid: 'Formal gültig',
+      diffEn16931Invalid: 'Formfehler',
+      diffMatchBadge: 'STIMMT ÜBEREIN',
+      diffMismatchBadge: 'ABWEICHUNG',
+      diffNotDetected: 'Im PDF-Text nicht erkannt',
+      diffPageCount: (n) => (n === 1 ? '1 Seite' : `${n} Seiten`),
+      diffCanvasUnavailable: 'PDF-Vorschau nur im Browser verfügbar.',
+      scopeTitle: 'Prüfumfang & rechtliche Einordnung',
+      scopeRulesNote:
+        'Prüft 8 zentrale EN-16931-Regeln (BT-1, BT-2, BT-27, BR-CO-15, BR-CO-13, BR-CO-10, BT-84, BR-DE-15) plus XML-vs-PDF Konsistenzprüfung in unter 2 ms. Dies ist eine schnelle Vorprüfung und ersetzt nicht den vollständigen KoSIT-Schematron-Validator mit 200+ Regeln.',
+      scopeLimitsNote:
+        'Grenzen der Konsistenzprüfung: Erkennt Abweichungen zwischen eingebettetem XML und PDF-Sichtbild. Eine Fälschung, bei der beide Ebenen identisch verändert wurden, lässt sich damit nicht erkennen.',
+      scopeConstructionNote:
+        'Hinweis zu Anhängen: Bei Bau- und Schlussrechnungen können berechtigte Abweichungen zwischen PDF-Anhang und strukturierten Rechnungsdaten auftreten (BMF 15.10.2026, Rn. 4 & 14).',
+      breakdownTitle: 'Strukturierte Rechnungsdaten (XML)',
+      metaFormat: 'Format & Profil',
+      metaDueDate: 'Fälligkeit',
+      metaBuyerRef: 'Leitweg-ID / Käuferreferenz',
+      metaTypeCode: 'Dokumenttyp-Code',
+      creditNoteBadge: 'Gutschrift',
+      tamperIbanBadge: 'Weicht vom PDF ab',
+      findingsHeading: 'Prüfhinweise',
+      errorsHeading: 'EN-16931-Fehler',
+      warningsHeading: 'EN-16931-Warnungen',
+      infoHeading: 'Hinweise (BMF / EN 16931)',
+      visualWarningsHeading: 'Abweichungen (XML-vs-PDF Konsistenzprüfung)',
+      rawJsonToggleShow: 'Rohdaten (JSON) anzeigen',
+      rawJsonToggleHide: 'Rohdaten (JSON) ausblenden',
+      copyJsonBtn: 'JSON kopieren',
+      copiedJsonBtn: 'Kopiert',
+      downloadJsonBtn: 'JSON laden',
+      licenseKicker: 'OPEN SOURCE & KOMMERZIELLES OEM',
+      licenseTitle: 'Dual-lizensierte Rust/WASM-Engine, MIT-Browser-UI',
+      licenseUiLabel: 'Browser-UI (MIT)',
+      licenseUiBody:
+        'Diese Offline-Demo-App steht unter der MIT-Lizenz als Open Source auf GitHub.',
+      licenseEngineLabel: 'klaracase-erechnung (AGPLv3)',
+      licenseEngineBody:
+        'Reine Rust-Vorprüfung (8 EN-16931-Kernregeln & XML-vs-PDF Konsistenzprüfung), kompiliert zu ~900 KB WebAssembly.',
+      licenseOemLabel: 'Kommerzielle OEM-Lizenz',
+      licenseOemBody:
+        'Ohne Copyleft als native C-ABI-, Rust- oder WASM-Bibliothek in proprietäre ERP-, DMS- oder Banking-Software einbettbar.',
+      licenseGithubDemoCta: 'github.com/klaracase/demo',
+      licenseGithubEngineCta: 'github.com/klaracase/klaracase-erechnung',
+      licenseOemCta: 'OEM-SDK & Lizenzierung',
+      licenseSupportCta: 'Kontakt & Support',
+    },
     ocrKicker: 'klaracase beleg-ocr-0.8b · lokale browser-app',
     ocrTitle: 'Beleg OCR 0.8B',
     ocrPromise:
@@ -741,6 +1131,7 @@ export function getCopy(locale: Locale): AppCopy {
       },
     ],
     footerPrivacyNote: '100 % lokal im Browser · Kein Upload · Apache-2.0',
+    footerPrivacyNoteErechnung: '100 % lokal im Browser · Kein Upload · MIT / AGPLv3',
     optOutCountingLabel: 'Nutzung nicht zählen',
     optOutByBrowserSignalHint: 'Über Browser-Datenschutzsignal (GPC / DNT) aktiv',
     installAppBtn: 'App installieren',

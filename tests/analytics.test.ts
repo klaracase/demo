@@ -198,7 +198,7 @@ describe('Server Matomo relay allowlist & payload formatting', () => {
     expect(String(call.init.body)).not.toContain('198.51.100.77');
   });
 
-  it('validates buildMatomoParams directly for outbound_click and result_copied', () => {
+  it('validates buildMatomoParams directly for outbound_click, result_copied, and /erechnung funnel events', () => {
     const check = validateAnalyticsPayload({
       event: 'outbound_click',
       target: 'oem-sdk',
@@ -209,8 +209,105 @@ describe('Server Matomo relay allowlist & payload formatting', () => {
     if (!check.ok) return;
     const params = buildMatomoParams(check.value, '9');
     expect(params.get('url')).toBe('https://demo.klaracase.de/en/ocr');
+    expect(params.get('e_c')).toBe('demo_ocr');
     expect(params.get('e_a')).toBe('outbound_click');
     expect(params.get('e_n')).toBe('target=oem-sdk');
+
+    // /erechnung & /en/erechnung pageviews and content-free erechnung_checked events
+    const pvDe = validateAnalyticsPayload({
+      event: 'pageview',
+      path: '/erechnung',
+      locale: 'de',
+    });
+    expect(pvDe.ok).toBe(true);
+    if (pvDe.ok) {
+      const p = buildMatomoParams(pvDe.value, '9');
+      expect(p.get('url')).toBe('https://demo.klaracase.de/erechnung');
+      expect(p.get('e_c')).toBe('demo_erechnung');
+    }
+
+    const pvEn = validateAnalyticsPayload({
+      event: 'pageview',
+      path: '/en/erechnung',
+      locale: 'en',
+    });
+    expect(pvEn.ok).toBe(true);
+
+    const checked = validateAnalyticsPayload({
+      event: 'erechnung_checked',
+      input_kind: 'pdf',
+      source: 'sample',
+      ampel: 'amber',
+      tamper: 'detected',
+      path: '/erechnung',
+      locale: 'de',
+    });
+    expect(checked.ok).toBe(true);
+    if (checked.ok) {
+      const p = buildMatomoParams(checked.value, '9');
+      expect(p.get('e_c')).toBe('demo_erechnung');
+      expect(p.get('e_a')).toBe('erechnung_checked');
+      expect(p.get('e_n')).toBe('kind=pdf|src=sample|ampel=amber|tamper=detected');
+    }
+
+    // Reject PII on erechnung_checked & reject alias path /zugferd (canonical /erechnung only)
+    expect(
+      validateAnalyticsPayload({
+        event: 'erechnung_checked',
+        input_kind: 'pdf',
+        source: 'upload',
+        ampel: 'green',
+        tamper: 'none',
+        iban: 'DE89370400440532013000',
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateAnalyticsPayload({
+        event: 'pageview',
+        path: '/zugferd',
+        locale: 'de',
+      }).ok,
+    ).toBe(false);
+
+    // Allow sample_downloaded with allowlisted sample_id and reject PII/invalid values
+    const sampleDl = validateAnalyticsPayload({
+      event: 'sample_downloaded',
+      sample_id: 'fake-iban',
+      path: '/erechnung',
+      locale: 'de',
+    });
+    expect(sampleDl.ok).toBe(true);
+    if (sampleDl.ok) {
+      const p = buildMatomoParams(sampleDl.value, '9');
+      expect(p.get('e_c')).toBe('demo_erechnung');
+      expect(p.get('e_a')).toBe('sample_downloaded');
+      expect(p.get('e_n')).toBe('sample=fake-iban');
+    }
+    expect(
+      validateAnalyticsPayload({
+        event: 'sample_downloaded',
+        sample_id: 'arbitrary-file.pdf',
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateAnalyticsPayload({
+        event: 'sample_downloaded',
+        sample_id: 'fake-iban',
+        filename: 'secret.pdf',
+      }).ok,
+    ).toBe(false);
+
+    // Allow new outbound targets for dual-license links
+    for (const target of ['github-erechnung', 'github-demo', 'support']) {
+      expect(
+        validateAnalyticsPayload({
+          event: 'outbound_click',
+          target,
+          path: '/erechnung',
+          locale: 'de',
+        }).ok,
+      ).toBe(true);
+    }
   });
 });
 

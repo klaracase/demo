@@ -138,6 +138,37 @@ export function HubPage({
                 </a>
               </div>
             </article>
+
+            <article
+              className="editorial-card editorial-card-accent hub-featured-card"
+              data-testid="hub-card-mcp-chat"
+            >
+              <div className="hub-featured-body">
+                <span className="mono-chip">
+                  <span className="status-dot" aria-hidden="true" />
+                  <span>{copy.hubChatBadge}</span>
+                </span>
+                <h2 className="hub-featured-title">{copy.hubChatTitle}</h2>
+                <p className="hub-featured-desc">{copy.hubChatDesc}</p>
+              </div>
+              <div className="hub-featured-actions">
+                <a
+                  className="btn btn-primary"
+                  href={copy.hubChatDemoUrl}
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    analytics.track({
+                      event: 'outbound_click',
+                      target: 'klaracase',
+                      path: canonicalPath,
+                      locale: copy.locale,
+                    })
+                  }
+                >
+                  {copy.hubCtaChat} &rarr;
+                </a>
+              </div>
+            </article>
           </div>
         </div>
       </section>

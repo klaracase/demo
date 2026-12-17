@@ -43,6 +43,11 @@ export interface AppCopy {
   hubErechnungBadge: string;
   hubErechnungTitle: string;
   hubErechnungDesc: string;
+  hubChatDemoUrl: string;
+  hubChatBadge: string;
+  hubChatTitle: string;
+  hubChatDesc: string;
+  hubCtaChat: string;
   hubUpcomingKicker: string;
   hubUpcomingItems: readonly { tag: string; title: string; body: string }[];
   // E-Rechnung & Fake-IBAN Checker
@@ -377,6 +382,12 @@ export function getCopy(locale: Locale): AppCopy {
       hubErechnungTitle: 'E-Rechnung & ZUGFeRD Checker',
       hubErechnungDesc:
         'Instant pure-Rust WebAssembly screener for ZUGFeRD, Factur-X, and XRechnung (CII & UBL 2.1). Runs 8 core EN 16931 rules plus an XML-vs-PDF consistency check on IBAN, amounts, invoice number, date, and VAT ID.',
+      hubChatDemoUrl: 'https://klaracase.de/en/demo',
+      hubChatBadge: 'MCP Apps · 15 areas of law · Citation graph',
+      hubChatTitle: 'Interactive MCP AI Chat Demo',
+      hubChatDesc:
+        'See how klaracase verifies brief citations, loads real German rulings and BMF guidance inside interactive MCP cards (List, Graph, Timeline), and hands off into the Research Map on klaracase.de.',
+      hubCtaChat: 'Open interactive chat demo',
       hubUpcomingKicker: 'UPCOMING DEMOS',
       hubUpcomingItems: [
         {
@@ -778,6 +789,12 @@ export function getCopy(locale: Locale): AppCopy {
     hubErechnungTitle: 'E-Rechnung & ZUGFeRD-Prüfer',
     hubErechnungDesc:
       'Deterministische Rust/WASM-Vorprüfung für ZUGFeRD, Factur-X und XRechnung (CII & UBL 2.1). Prüft 8 zentrale EN-16931-Regeln plus XML-vs-PDF Konsistenzprüfung für IBAN, Beträge, Rechnungsnr., Datum und USt-IdNr.',
+    hubChatDemoUrl: 'https://klaracase.de/demo',
+    hubChatBadge: 'MCP Apps · 15 Rechtsgebiete · Zitationsgraph',
+    hubChatTitle: 'Interaktive MCP KI-Chat Demo',
+    hubChatDesc:
+      'Erleben Sie auf klaracase.de, wie klaracase Fundstellen im Schriftsatz prüft, echte Urteile und BMF-Schreiben als MCP-Karten (Liste, Graph, Zeitleiste) zeigt und direkt in die Recherchekarte übergibt.',
+    hubCtaChat: 'Interaktive Chat-Demo öffnen',
     hubUpcomingKicker: 'WEITERE DEMOS',
     hubUpcomingItems: [
       {
